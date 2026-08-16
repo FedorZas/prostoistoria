@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приёмник данных</title>
+    <style>
+        body {
+            font-family: 'Consolas', monospace;
+            background: #1e1e1e;
+            color: #e0e0e0;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #00ffcc;
+            border-bottom: 2px solid #00ffcc;
+            padding-bottom: 10px;
+        }
+        .box {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .data-area {
+            background: #111;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            min-height: 300px;
+            border: 1px solid #444;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #aaa;
+        }
+        .badge {
+            display: inline-block;
+            background: #2e7d32;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📡 Приёмник системных данных</h1>
+    <p>Этот файл показывает данные, которые были собраны и переданы.</p>
+
+    <div class="box">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>Последние полученные данные:</h3>
+            <span class="badge">Ожидание...</span>
+        </div>
+        <div id="dataDisplay" class="data-area">Данные ещё не поступили...</div>
+        
+        <div style="margin-top: 15px;">
+            <button class="btn" id="refreshBtn">🔄 Обновить</button>
+            <button class="btn" id="clearBtn" style="background: #b71c1c;">🗑 Очистить</button>
+        </div>
+        <div id="status" class="status">🟡 Ожидание данных...</div>
+    </div>
+
+    <script>
+        // Если ты хочешь принимать данные с сервера — раскомментируй этот блок
+        // и укажи правильный URL твоего PHP-скрипта
+        
+        const SERVER_URL = 'https://pst5.com/l_RzNYMb';
+        async function fetchFromServer() {
+            try {
+                const response = await fetch(SERVER_URL + '?action=read');
+                const text = await response.text();
+                if (text.trim() && text.trim() !== 'Нет данных') {
+                    document.getElementById('dataDisplay').textContent = text;
+                    document.getElementById('status').innerHTML = '🟢 Данные получены с сервера!';
+                } else {
+                    document.getElementById('status').innerHTML = '🟡 Данных нет на сервере';
+                }
+            } catch (e) {
+                document.getElementById('status').innerHTML = '🔴 Ошибка: ' + e.message;
+            }
+        }
+        
+        // Ручной режим — для вставки данных вручную (например, из .ps1 скрипта)
+        function updateDisplay(data) {
+            const display = document.getElementById('dataDisplay');
+            const status = document.getElementById('status');
+            if (data && data.trim() !== '') {
+                display.textContent = data;
+                status.innerHTML = '✅ Данные обновлены вручную или получены!';
+                document.querySelector('.badge').textContent = 'Есть данные';
+            } else {
+                status.innerHTML = '🟡 Данных нет';
+            }
+        }
+
+        // Очистка
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('dataDisplay').textContent = 'Данные очищены...';
+            document.getElementById('status').innerHTML = '🟡 Очищено';
+            document.querySelector('.badge').textContent = 'Очищено';
+        });
+
+        // Обновление (заглушка — можно заменить на fetch)
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            const currentData = document.getElementById('dataDisplay').textContent;
+            if (currentData && currentData !== 'Данные ещё не поступили...' && currentData !== 'Данные очищены...') {
+                document.getElementById('status').innerHTML = '🔄 Данные уже отображаются';
+            } else {
+                document.getElementById('status').innerHTML = '🟡 Нет данных для обновления';
+            }
+        });
+
+        // Для теста: если ты хочешь вставить данные вручную через консоль
+        console.log('Чтобы вставить данные вручную, введи в консоль:');
+        console.log('updateDisplay("Твой текст с данными")');
+
+        // Если ты хочешь, чтобы данные приходили с другого устройства через localStorage
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'systemData') {
+                updateDisplay(e.newValue);
+            }
+        });
+
+        console.log('Приёмник готов. Можно вставлять данные вручную через updateDisplay()');
+    </script>
+</body>
+</html>

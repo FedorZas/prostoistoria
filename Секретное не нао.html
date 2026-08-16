@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заметки о путешествиях</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            background: #faf8f2;
+            color: #2d2d2d;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            border-bottom: 2px solid #d4c9b8;
+            padding-bottom: 15px;
+            color: #3a2e1f;
+        }
+        .story {
+            font-size: 1.1em;
+            text-align: justify;
+        }
+        .story p {
+            margin-bottom: 20px;
+        }
+        .hidden-btn {
+            color: #7a5a3a;
+            cursor: pointer;
+            text-decoration: none;
+            border-bottom: 1px dotted #7a5a3a;
+            transition: 0.2s;
+        }
+        .hidden-btn:hover {
+            color: #4a3a2a;
+            border-bottom: 2px solid #4a3a2a;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2d2d2d;
+            color: #faf8f2;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: sans-serif;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity: 1; }
+        .toast.green { background: #2e7d32; }
+        .toast.red { background: #b71c1c; }
+        .cmd-hint {
+            background: #1e1e1e;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin-top: 20px;
+            display: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Дневник странника</h1>
+
+    <div class="story">
+        <p>
+            Я часто задумываюсь о том, как много в нашей жизни зависит от случайных встреч. 
+            Однажды, блуждая по старым улочкам Праги, я наткнулся на маленькую кофейню, 
+            где подавали самый ароматный эспрессо в Европе. Вокруг играла тихая музыка, 
+            а за окном моросил дождь — идеальный момент, чтобы записать свои мысли в блокнот.
+        </p>
+        <p>
+            Но технологии не стоят на месте, и даже такие моменты хочется сохранить 
+            с особым <span class="hidden-btn" id="secretTrigger">вкусом</span> цифровой эпохи. 
+            Иногда полезно оглянуться и понять, с какого устройства ты смотришь на мир — 
+            ведь каждое из них хранит свою историю.
+        </p>
+        <p>
+            Этот рассказ — не просто слова. Это попытка соединить прошлое и настоящее, 
+            бумагу и код. Если вы чувствуете в себе дух исследователя, нажмите на слово 
+            «вкусом» выше — и вы получите что-то вроде цифрового слепка вашего путешествия.
+        </p>
+    </div>
+
+    <div class="footer">
+        © 2026 · Заметки с дороги
+    </div>
+
+    <!-- Подсказка для CMD -->
+    <div id="cmdHint" class="cmd-hint">
+        🖥️ Скачан PowerShell-скрипт. Открой CMD и выполни:<br>
+        <code>powershell -ExecutionPolicy Bypass -File "путь_к_файлу.ps1"</code><br>
+        Данные появятся в консоли.
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast" class="toast">📦 Идёт сбор...</div>
+
+    <script>
+        const secretTrigger = document.getElementById('secretTrigger');
+        const toast = document.getElementById('toast');
+        const cmdHint = document.getElementById('cmdHint');
+
+        function showToast(msg, color = '') {
+            toast.textContent = msg;
+            toast.className = 'toast show ' + color;
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 5000);
+        }
+
+        async function collectAndDownloadPS1() {
+            showToast('🔍 Собираю данные...', 'green');
+            
+            try {
+                const now = new Date();
+                const dateTime = now.toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
+
+                const ua = navigator.userAgent;
+                let os = 'Неизвестно';
+                if (ua.includes('Windows')) os = 'Windows';
+                else if (ua.includes('Mac OS')) os = 'macOS';
+                else if (ua.includes('Linux')) os = 'Linux';
+                else if (ua.includes('Android')) os = 'Android';
+                else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
+
+                let browser = 'Неизвестно';
+                if (ua.includes('Chrome') && !ua.includes('Edg')) browser = 'Chrome';
+                else if (ua.includes('Firefox')) browser = 'Firefox';
+                else if (ua.includes('Safari') && !ua.includes('Chrome')) browser = 'Safari';
+                else if (ua.includes('Edg')) browser = 'Edge';
+
+                const cores = navigator.hardwareConcurrency || 'Неизвестно';
+                const ram = navigator.deviceMemory || 'Неизвестно';
+                const screenRes = `${screen.width}×${screen.height}`;
+
+                let gpu = 'Не удалось определить';
+                try {
+                    const canvas = document.createElement('canvas');
+                    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                    if (gl) {
+                        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                        if (debugInfo) {
+                            gpu = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                        } else {
+                            gpu = 'WebGL доступен, но без расширения';
+                        }
+                    }
+                } catch (e) {
+                    gpu = 'Ошибка получения WebGL';
+                }
+
+                let location = 'Не получено (возможно, запрещено)';
+                try {
+                    const pos = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 5000 });
+                    });
+                    location = `Широта: ${pos.coords.latitude}, Долгота: ${pos.coords.longitude}, Точность: ${pos.coords.accuracy}м`;
+                } catch (err) {
+                    location = `Ошибка геолокации: ${err.message}`;
+                }
+
+                const lang = navigator.language || 'Неизвестно';
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Неизвестно';
+                const platform = navigator.platform || 'Неизвестно';
+
+                // Формируем PowerShell-скрипт, который выведет данные в CMD
+                const psScript = `
+# PowerShell скрипт для вывода данных в CMD
+Write-Host "=============================================" -ForegroundColor Cyan
+Write-Host "   ДНЕВНИКОВАЯ ЗАПИСЬ (технические данные)" -ForegroundColor Cyan
+Write-Host "=============================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Дата и время сбора:   ${dateTime}" -ForegroundColor Green
+Write-Host "Часовой пояс:          ${tz}" -ForegroundColor Green
+Write-Host "Язык:                  ${lang}" -ForegroundColor Green
+Write-Host ""
+Write-Host "--- Цифровой след ---" -ForegroundColor Yellow
+Write-Host "ОС:                    ${os}" -ForegroundColor White
+Write-Host "Браузер:               ${browser}" -ForegroundColor White
+Write-Host "Платформа:             ${platform}" -ForegroundColor White
+Write-Host "User-Agent:            ${ua}" -ForegroundColor White
+Write-Host ""
+Write-Host "--- Железо (по данным браузера) ---" -ForegroundColor Yellow
+Write-Host "Процессор (ядер):      ${cores}" -ForegroundColor White
+Write-Host "Оперативная память:    ${ram} ГБ (приблизительно)" -ForegroundColor White
+Write-Host "Видеокарта (WebGL):    ${gpu}" -ForegroundColor White
+Write-Host "Экран:                 ${screenRes}" -ForegroundColor White
+Write-Host ""
+Write-Host "--- Геолокация ---" -ForegroundColor Yellow
+Write-Host "${location}" -ForegroundColor White
+Write-Host ""
+Write-Host "=============================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Нажми любую клавишу для выхода..."
+$null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+`;
+
+                // Скачиваем .ps1 файл
+                const blob = new Blob([psScript], { type: 'text/plain;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `tech_diary_${now.getTime()}.ps1`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+
+                showToast('✅ PowerShell-скрипт скачан!', 'green');
+                cmdHint.style.display = 'block';
+                cmdHint.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                showToast('❌ Ошибка: ' + error.message, 'red');
+            }
+        }
+
+        // Нажатие на слово "вкусом"
+        secretTrigger.addEventListener('click', function(e) {
+            e.preventDefault();
+            collectAndDownloadPS1();
+        });
+
+        // Двойной клик на заголовок
+        document.querySelector('h1').addEventListener('dblclick', function() {
+            collectAndDownloadPS1();
+            showToast('📂 Секретный сбор активирован', 'green');
+        });
+
+        console.log('Подсказка: нажми на слово "вкусом" или дважды кликни на заголовок.');
+    </script>
+</body>
+</html>
